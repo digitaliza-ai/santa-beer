@@ -1,0 +1,45 @@
+.endereco {
+  background: #fff;
+  text-align: center;
+}
+
+.endereco-content {
+  margin-top: 2rem;
+}
+
+.endereco-texto {
+  text-align: center;
+  font-size: 1.2rem;
+  color: #555;
+  margin-bottom: 2rem;
+}
+
+.mapa-container {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.mapa-container iframe {
+  display: block;
+  width: 100%;
+  min-height: 450px;
+}
+
+@media (max-width: 768px) {
+  .endereco-texto {
+    font-size: 1rem;
+  }
+
+  .mapa-container iframe {
+    min-height: 350px;
+  }
+}
+
+@media (max-width: 480px) {
+  .mapa-container iframe {
+    min-height: 300px;
+  }
+}
+
