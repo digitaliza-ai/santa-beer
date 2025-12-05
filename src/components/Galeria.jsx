@@ -6,63 +6,58 @@ const Galeria = () => {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
-  // Configuração para Google Drive API
-  // Substitua estas constantes pelos seus valores reais
-  const GOOGLE_DRIVE_FOLDER_ID = '' // ID da pasta do Google Drive
-  const GOOGLE_DRIVE_API_KEY = '' // Sua API Key do Google Cloud Console
+  const API_KEY = import.meta.env.VITE_API_KEY
+  const GALERIA_FOLDER_ID = import.meta.env.VITE_GALERIA_FOLDER_ID
 
-  // Alternativa: Use URLs diretas de imagens
-  // Você pode adicionar URLs de imagens diretamente aqui
-  const IMAGES_DIRECT_URLS = [
-    // Exemplo:
-    // { url: 'https://exemplo.com/imagem1.jpg', alt: 'Descrição da imagem' },
-  ]
+  const fetchDriveImages = async (folderId) => {
+    try {
+      const url = `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+mimeType+contains+'image/'&key=${API_KEY}&fields=files(id,name,webViewLink,webContentLink)`
+      const response = await fetch(url)
+
+      if (!response.ok) {
+        throw new Error(`Erro HTTP: ${response.status}`)
+      }
+
+      const data = await response.json()
+
+      if (data.error) {
+        console.error('Erro na API do Google Drive:', data.error)
+        return { error: data.error }
+      }
+
+      return { files: data.files || [] }
+    } catch (error) {
+      console.error('Erro ao buscar imagens:', error)
+      return { error: error.message }
+    }
+  }
+
+  const getDirectImageUrl = (fileId) => {
+    return `https://lh3.googleusercontent.com/d/${fileId}=s500?authuser=0`
+  }
 
   useEffect(() => {
     const fetchImages = async () => {
       try {
         setLoading(true)
 
-        // Opção 1: Buscar imagens do Google Drive (se configurado)
-        if (GOOGLE_DRIVE_FOLDER_ID && GOOGLE_DRIVE_API_KEY) {
-          try {
-            const response = await fetch(
-              `https://www.googleapis.com/drive/v3/files?q='${GOOGLE_DRIVE_FOLDER_ID}'+in+parents&key=${GOOGLE_DRIVE_API_KEY}&fields=files(id,name,thumbnailLink,webViewLink)`
-            )
-            
-            if (!response.ok) {
-              throw new Error('Erro ao buscar imagens do Google Drive')
-            }
-
-            const data = await response.json()
-            
-            // Converter arquivos do Drive em URLs de imagem
-            const driveImages = data.files
-              .filter(file => file.thumbnailLink) // Apenas arquivos com thumbnail
-              .map(file => ({
-                url: file.thumbnailLink.replace('=s220', '=s800'), // Aumentar tamanho da imagem
-                alt: file.name,
-                id: file.id
-              }))
-
+        if (API_KEY && GALERIA_FOLDER_ID) {
+          const result = await fetchDriveImages(GALERIA_FOLDER_ID)
+          
+          if (result.error) {
+            setError('Erro ao carregar imagens do Google Drive')
+          } else if (result.files && result.files.length > 0) {
+            const driveImages = result.files.map(file => ({
+              url: getDirectImageUrl(file.id),
+              alt: file.name,
+              id: file.id
+            }))
             setImages(driveImages)
-          } catch (driveError) {
-            console.error('Erro ao buscar do Google Drive:', driveError)
-            // Fallback para URLs diretas se houver
-            if (IMAGES_DIRECT_URLS.length > 0) {
-              setImages(IMAGES_DIRECT_URLS)
-            } else {
-              setError('Erro ao carregar imagens do Google Drive')
-            }
+          } else {
+            setImages([])
           }
-        } 
-        // Opção 2: Usar URLs diretas
-        else if (IMAGES_DIRECT_URLS.length > 0) {
-          setImages(IMAGES_DIRECT_URLS)
-        } 
-        // Opção 3: Nenhuma configuração
-        else {
-          setImages([])
+        } else {
+          setError('Configuração do Google Drive não encontrada')
         }
 
         setLoading(false)
@@ -74,7 +69,7 @@ const Galeria = () => {
     }
 
     fetchImages()
-  }, [])
+  }, [API_KEY, GALERIA_FOLDER_ID])
 
   return (
     <section id="galeria" className="galeria">
