@@ -5,6 +5,8 @@ const Galeria = () => {
   const [images, setImages] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
+  const [currentIndex, setCurrentIndex] = useState(0)
+  const [itemsPerPage, setItemsPerPage] = useState(3)
 
   const API_KEY = import.meta.env.VITE_API_KEY
   const GALERIA_FOLDER_ID = import.meta.env.VITE_GALERIA_FOLDER_ID
@@ -35,6 +37,41 @@ const Galeria = () => {
   const getDirectImageUrl = (fileId) => {
     return `https://lh3.googleusercontent.com/d/${fileId}=s500?authuser=0`
   }
+
+  const nextSlide = () => {
+    if (images.length > 0) {
+      setCurrentIndex((prevIndex) => {
+        const maxIndex = Math.max(0, images.length - itemsPerPage)
+        return prevIndex >= maxIndex ? 0 : prevIndex + 1
+      })
+    }
+  }
+
+  const prevSlide = () => {
+    if (images.length > 0) {
+      setCurrentIndex((prevIndex) => {
+        const maxIndex = Math.max(0, images.length - itemsPerPage)
+        return prevIndex <= 0 ? maxIndex : prevIndex - 1
+      })
+    }
+  }
+
+  // Ajustar itens por página baseado no tamanho da tela
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth <= 480) {
+        setItemsPerPage(1)
+      } else if (window.innerWidth <= 768) {
+        setItemsPerPage(2)
+      } else {
+        setItemsPerPage(3)
+      }
+    }
+
+    handleResize()
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
 
   useEffect(() => {
     const fetchImages = async () => {
@@ -95,13 +132,42 @@ const Galeria = () => {
           </p>
         </div>
       )}
-      <div className="galeria-grid">
-        {images.map((image, index) => (
-          <div key={image.id || index} className="galeria-item">
-            <img src={image.url} alt={image.alt || `Galeria ${index + 1}`} loading="lazy" />
+      {images.length > 0 && (
+        <div className="galeria-carousel-container">
+          <button 
+            className="carousel-nav carousel-nav-prev" 
+            onClick={prevSlide}
+            disabled={currentIndex === 0}
+            aria-label="Imagem anterior"
+          >
+            ‹
+          </button>
+          
+          <div className="galeria-carousel">
+            <div 
+              className="galeria-carousel-track"
+              style={{
+                transform: `translateX(-${currentIndex * (100 / itemsPerPage)}%)`
+              }}
+            >
+              {images.map((image, index) => (
+                <div key={image.id || index} className="galeria-item">
+                  <img src={image.url} alt={image.alt || `Galeria ${index + 1}`} loading="lazy" />
+                </div>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
+          
+          <button 
+            className="carousel-nav carousel-nav-next" 
+            onClick={nextSlide}
+            disabled={currentIndex >= Math.max(0, images.length - itemsPerPage)}
+            aria-label="Próxima imagem"
+          >
+            ›
+          </button>
+        </div>
+      )}
     </section>
   )
 }

@@ -15,16 +15,45 @@ section {
   width: 100%;
 }
 
-/* Títulos das seções centralizados */
 .section-title {
   text-align: center;
   width: 100%;
   display: block;
 }
 
+.whatsapp-fab {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg,#25D366,#1EBE54);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  z-index: 9999;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+
+.whatsapp-fab:hover {
+  transform: scale(1.05);
+}
+
+.whatsapp-fab svg { display: block }
+
+.whatsapp-fab:active,
+.whatsapp-fab:focus { transform: translateY(1px); outline: none }
+
 @media (max-width: 768px) {
   section {
     padding: 2rem 1rem;
   }
+}
+
+@media (max-width: 480px) {
+  .whatsapp-fab { width: 48px; height: 48px; right: 12px; bottom: 12px }
 }
 
